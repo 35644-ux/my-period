@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Period - Menstrual Cycle Tracker</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Google Fonts - Prompt -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #F4ACB7;
+            --secondary-yellow: #FFFACD;
+            --dark-pink: #D18395;
+            --font-color: #333;
+        }
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--secondary-yellow);
+            color: var(--font-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .navbar {
+            background-color: var(--primary-pink);
+        }
+        .navbar-brand {
+            color: white !important;
+            font-weight: 700;
+        }
+        .container-fluid {
+            flex: 1;
+            padding: 2rem;
+        }
+        .card {
+            background-color: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            margin: auto;
+        }
+        .card-header {
+            background-color: var(--primary-pink);
+            color: white;
+            font-weight: 700;
+            border-radius: 1rem 1rem 0 0;
+        }
+        .btn-primary {
+            background-color: var(--dark-pink);
+            border-color: var(--dark-pink);
+            border-radius: 50rem;
+            transition: transform 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-pink);
+            border-color: var(--primary-pink);
+            transform: scale(1.05);
+        }
+        .btn-outline-primary {
+            border-color: var(--dark-pink);
+            color: var(--dark-pink);
+            border-radius: 50rem;
+        }
+        .btn-outline-primary:hover {
+            background-color: var(--dark-pink);
+            color: white;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
+        .list-group-item {
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+        .text-info-card {
+            background-color: var(--primary-pink);
+            color: white;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: center;
+        }
+        .info-card {
+            background-color: var(--primary-pink);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .form-control {
+            border-radius: 0.5rem;
+        }
+        .list-group-item:hover {
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">My Period</span>
+            <button id="logoutBtn" class="btn btn-sm btn-outline-light d-none">ออกจากระบบ</button>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+
+        <!-- Auth Section -->
+        <section id="auth-section" class="py-5">
+            <div class="card p-4">
+                <div class="card-header text-center py-3">
+                    <h5 id="auth-title" class="mb-0">ลงทะเบียน</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">อีเมล</label>
+                        <input type="email" class="form-control" id="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">รหัสผ่าน</label>
+                        <input type="password" class="form-control" id="password" required>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" type="button" id="authBtn">ลงทะเบียน</button>
+                        <button class="btn btn-outline-primary" type="button" id="toggleAuthBtn">มีบัญชีอยู่แล้ว? เข้าสู่ระบบ</button>
+                    </div>
+                    <div id="authMessage" class="mt-3 text-center text-danger"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tracker Section -->
+        <section id="tracker-section" class="py-5 d-none">
+            <h2 class="text-center mb-4">ยินดีต้อนรับ!</h2>
+            <div class="row g-4">
+                <!-- Add Period Form -->
+                <div class="col-12 col-md-6">
+                    <div class="card p-4">
+                        <div class="card-header text-center py-3">
+                            <h5 class="mb-0">บันทึกวันเริ่มต้นของประจำเดือน</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="periodDate" class="form-label">วันที่</label>
+                                <input type="date" class="form-control" id="periodDate" required>
+                            </div>
+                            <button id="addPeriodBtn" class="btn btn-primary w-100">บันทึกข้อมูล</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Next Period and Records -->
+                <div class="col-12 col-md-6">
+                    <div class="info-card">
+                        <h5>รอบเดือนถัดไป (โดยประมาณ)</h5>
+                        <h4 id="nextPeriodDate" class="mb-0">...</h4>
+                    </div>
+                    <div class="card p-4">
+                        <div class="card-header text-center py-3">
+                            <h5 class="mb-0">บันทึกประจำเดือนทั้งหมด</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <ul id="periodList" class="list-group list-group-flush">
+                                <!-- Period records will be displayed here -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        // Firebase SDKs
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+        import { getDatabase, ref, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyD8-TWQxa6UQk-doIJLsuv12O7t6F_fXYk",
+            authDomain: "my-period-2d657.firebaseapp.com",
+            databaseURL: "https://my-period-2d657-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "my-period-2d657",
+            storageBucket: "my-period-2d657.firebasestorage.app",
+            messagingSenderId: "976779859152",
+            appId: "1:976779859152:web:4b5602d5d6745e975c7ad5",
+            measurementId: "G-BW69892XNN"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // DOM Elements
+        const authSection = document.getElementById('auth-section');
+        const trackerSection = document.getElementById('tracker-section');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const authBtn = document.getElementById('authBtn');
+        const authTitle = document.getElementById('auth-title');
+        const toggleAuthBtn = document.getElementById('toggleAuthBtn');
+        const authMessage = document.getElementById('authMessage');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const addPeriodBtn = document.getElementById('addPeriodBtn');
+        const periodDateInput = document.getElementById('periodDate');
+        const periodList = document.getElementById('periodList');
+        const nextPeriodDateElement = document.getElementById('nextPeriodDate');
+        
+        let isLogin = false;
+
+        // Toggle between Login and Register
+        toggleAuthBtn.addEventListener('click', () => {
+            isLogin = !isLogin;
+            if (isLogin) {
+                authTitle.textContent = 'เข้าสู่ระบบ';
+                authBtn.textContent = 'เข้าสู่ระบบ';
+                toggleAuthBtn.textContent = 'ยังไม่มีบัญชี? ลงทะเบียน';
+            } else {
+                authTitle.textContent = 'ลงทะเบียน';
+                authBtn.textContent = 'ลงทะเบียน';
+                toggleAuthBtn.textContent = 'มีบัญชีอยู่แล้ว? เข้าสู่ระบบ';
+            }
+        });
+
+        // Handle authentication button click
+        authBtn.addEventListener('click', () => {
+            const email = emailInput.value;
+            const password = passwordInput.value;
+            authMessage.textContent = ''; // Clear previous messages
+
+            if (email === '' || password === '') {
+                authMessage.textContent = 'กรุณากรอกอีเมลและรหัสผ่าน';
+                return;
+            }
+
+            if (isLogin) {
+                // Sign In
+                signInWithEmailAndPassword(auth, email, password)
+                    .then(() => {
+                        // Signed in successfully
+                    })
+                    .catch((error) => {
+                        const errorCode = error.code;
+                        if (errorCode === 'auth/invalid-credential') {
+                            authMessage.textContent = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+                        } else {
+                            authMessage.textContent = `เกิดข้อผิดพลาด: ${error.message}`;
+                        }
+                    });
+            } else {
+                // Register
+                createUserWithEmailAndPassword(auth, email, password)
+                    .then(() => {
+                        // Registered successfully
+                        alert('ลงทะเบียนสำเร็จ! กรุณาเข้าสู่ระบบด้วยบัญชีของคุณ');
+                        isLogin = true;
+                        authTitle.textContent = 'เข้าสู่ระบบ';
+                        authBtn.textContent = 'เข้าสู่ระบบ';
+                        toggleAuthBtn.textContent = 'ยังไม่มีบัญชี? ลงทะเบียน';
+                    })
+                    .catch((error) => {
+                        const errorCode = error.code;
+                        if (errorCode === 'auth/email-already-in-use') {
+                            authMessage.textContent = 'อีเมลนี้ถูกใช้ไปแล้ว';
+                        } else if (errorCode === 'auth/weak-password') {
+                            authMessage.textContent = 'รหัสผ่านควรมีความยาวอย่างน้อย 6 ตัวอักษร';
+                        } else {
+                            authMessage.textContent = `เกิดข้อผิดพลาด: ${error.message}`;
+                        }
+                    });
+            }
+        });
+
+        // Logout
+        logoutBtn.addEventListener('click', () => {
+            signOut(auth);
+        });
+
+        // Auth state listener
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // User is signed in
+                authSection.classList.add('d-none');
+                trackerSection.classList.remove('d-none');
+                logoutBtn.classList.remove('d-none');
+                
+                // Set up database listener for the current user
+                const userUid = user.uid;
+                const periodRef = ref(db, 'users/' + userUid + '/periods');
+                onValue(periodRef, (snapshot) => {
+                    const periods = snapshot.val() || {};
+                    displayPeriods(periods);
+                });
+            } else {
+                // User is signed out
+                authSection.classList.remove('d-none');
+                trackerSection.classList.add('d-none');
+                logoutBtn.classList.add('d-none');
+                emailInput.value = '';
+                passwordInput.value = '';
+                periodList.innerHTML = '';
+            }
+        });
+
+        // Add Period entry
+        addPeriodBtn.addEventListener('click', () => {
+            const date = periodDateInput.value;
+            if (date === '') {
+                alert('กรุณาเลือกวันที่');
+                return;
+            }
+
+            const userUid = auth.currentUser.uid;
+            const newPeriodRef = ref(db, 'users/' + userUid + '/periods');
+            push(newPeriodRef, {
+                startDate: date
+            })
+            .then(() => {
+                periodDateInput.value = ''; // Clear the input after successful push
+            })
+            .catch((error) => {
+                alert(`เกิดข้อผิดพลาดในการบันทึก: ${error.message}`);
+            });
+        });
+
+        // Display Periods and calculate next cycle
+        function displayPeriods(periods) {
+            periodList.innerHTML = '';
+            const dates = Object.entries(periods).map(([key, value]) => ({
+                id: key,
+                startDate: value.startDate
+            })).sort((a, b) => new Date(b.startDate) - new Date(a.startDate)); // Sort by date descending
+
+            if (dates.length === 0) {
+                periodList.innerHTML = '<li class="list-group-item text-center text-muted">ยังไม่มีข้อมูลบันทึก</li>';
+                nextPeriodDateElement.textContent = '...';
+                return;
+            }
+
+            let latestDate = null;
+            dates.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'list-group-item d-flex justify-content-between align-items-center';
+
+                const formattedDate = new Date(item.startDate).toLocaleDateString('th-TH', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+
+                li.innerHTML = `
+                    <span class="fw-bold">${formattedDate}</span>
+                    <div>
+                        <button class="btn btn-sm btn-danger delete-btn" data-id="${item.id}">ลบ</button>
+                    </div>
+                `;
+                periodList.appendChild(li);
+
+                if (latestDate === null || new Date(item.startDate) > latestDate) {
+                    latestDate = new Date(item.startDate);
+                }
+            });
+
+            // Calculate next period date (simple 28-day cycle)
+            if (latestDate) {
+                const nextPeriod = new Date(latestDate);
+                nextPeriod.setDate(latestDate.getDate() + 28);
+                const formattedNextPeriod = nextPeriod.toLocaleDateString('th-TH', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                nextPeriodDateElement.textContent = formattedNextPeriod;
+            } else {
+                nextPeriodDateElement.textContent = '...';
+            }
+            
+            // Attach delete listeners
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const periodId = e.target.getAttribute('data-id');
+                    const userUid = auth.currentUser.uid;
+                    const periodRef = ref(db, 'users/' + userUid + '/periods/' + periodId);
+                    remove(periodRef);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
